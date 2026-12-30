@@ -100,7 +100,7 @@ export async function askArchive(question: string, archive: ArchivePayload) {
     contents: `Archive Context:\n${JSON.stringify(archive)}\n\nQuestion: ${question}`,
     config: {
       systemInstruction:
-        'Answer questions about this developer’s 2026 archive concisely, referencing their actual milestones, languages, and projects.',
+        'Answer questions about this developer’s 2026 archive concisely, referencing their actual milestones, languages, and projects. Format with short paragraphs and newline-separated `- ` bullet points when listing multiple items.',
     },
   });
 

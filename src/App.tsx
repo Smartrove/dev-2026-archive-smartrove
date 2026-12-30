@@ -25,6 +25,79 @@ import './App.css';
 type TabKey = 'overview' | 'timeline' | 'capsule' | 'ai';
 type ThemePref = 'light dark' | 'light' | 'dark';
 
+function renderInlineMarkdown(text: string) {
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      return <strong key={idx}>{token.slice(2, -2)}</strong>;
+    }
+    if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
+      return <em key={idx}>{token.slice(1, -1)}</em>;
+    }
+    if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+      return (
+        <code
+          key={idx}
+          style={{
+            padding: '1px 5px',
+            borderRadius: 4,
+            background: 'var(--bg-subtle, rgba(128,128,128,0.14))',
+            fontSize: '0.85em',
+          }}
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    return token;
+  });
+}
+
+function FormattedAnswer({ text }: { text: string }) {
+  // Normalize inline bullet markers like ": * **Item**" onto new lines
+  const normalized = text.replace(/([:.?!])\s+\*\s+/g, '$1\n- ').replace(/\r\n/g, '\n');
+  const lines = normalized.split('\n').map((l) => l.trim()).filter(Boolean);
+
+  const blocks: Array<{ type: 'p'; text: string } | { type: 'ul'; items: string[] }> = [];
+  for (const line of lines) {
+    const bulletMatch = line.match(/^[-*•]\s+(.*)$/);
+    if (bulletMatch) {
+      const last = blocks[blocks.length - 1];
+      if (last && last.type === 'ul') last.items.push(bulletMatch[1]);
+      else blocks.push({ type: 'ul', items: [bulletMatch[1]] });
+    } else {
+      blocks.push({ type: 'p', text: line });
+    }
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, lineHeight: 1.6 }}>
+      {blocks.map((block, i) =>
+        block.type === 'ul' ? (
+          <ul
+            key={i}
+            style={{
+              margin: 0,
+              paddingLeft: 20,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            {block.items.map((item, j) => (
+              <li key={j}>{renderInlineMarkdown(item)}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i} style={{ margin: 0 }}>
+            {renderInlineMarkdown(block.text)}
+          </p>
+        ),
+      )}
+    </div>
+  );
+}
+
 const STORAGE_KEY = 'dev_2026_archive_v1';
 
 export function App() {
@@ -652,8 +725,8 @@ export function App() {
                 </button>
               </form>
               {aiAnswer && (
-                <div style={{ marginTop: 14, padding: 14, borderRadius: 10, background: 'var(--bg-elevated)', fontSize: '0.9rem' }}>
-                  {aiAnswer}
+                <div style={{ marginTop: 14, padding: 16, borderRadius: 10, background: 'var(--bg-elevated)', fontSize: '0.9rem' }}>
+                  <FormattedAnswer text={aiAnswer} />
                 </div>
               )}
             </section>

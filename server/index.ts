@@ -109,7 +109,7 @@ app.post('/api/ai/ask', async (req, res) => {
       contents: `Archive Context:\n${JSON.stringify(archive)}\n\nQuestion: ${question}`,
       config: {
         systemInstruction:
-          'Answer questions about this developer’s 2026 archive concisely, referencing their actual milestones, languages, and projects.',
+          'Answer questions about this developer’s 2026 archive concisely, referencing their actual milestones, languages, and projects. Format with short paragraphs and newline-separated `- ` bullet points when listing multiple items.',
       },
     });
     res.json({ source: 'gemini-3.5-flash-lite', answer: response.text ?? 'No response generated.' });
