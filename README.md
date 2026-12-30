@@ -6,7 +6,7 @@ An interactive **2026 Year in Review & Digital Time Capsule** built for the **DE
 - **Live GitHub & DEV.to Sync:** Pulls public repositories, star counts, languages, and DEV.to articles on demand.
 - **Interactive 2026 Timeline:** Filter milestones (`Shipped`, `Learning`, `Milestone`, `Article`) and add new memories.
 - **2026 → 2027 Digital Time Capsule:** Write, seal, and export your 2026 archive & 2027 letter as Markdown (`2026-archive.md`).
-- **Google AI Studio (`@google/genai`):** Synthesizes your 2026 narrative, top 3 growth themes, and 2027 roadmap using `gemini-2.5-flash`, plus conversational Q&A over your archive.
+- **Google AI Studio (`@google/genai`):** Synthesizes your 2026 narrative, top 3 growth themes, and 2027 roadmap using `gemini-3.5-flash-lite`, plus conversational Q&A over your archive.
 
 ## Getting Started
 

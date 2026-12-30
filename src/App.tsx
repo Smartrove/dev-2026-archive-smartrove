@@ -586,7 +586,7 @@ export function App() {
             <section className="card" style={{ padding: 24 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                 <div>
-                  <span className="badge badge-emerald">Google AI · Gemini 2.5 Flash</span>
+                  <span className="badge badge-emerald">Google AI · Gemini 3.5 Flash-Lite</span>
                   <h2 style={{ margin: '8px 0 4px', fontSize: '1.15rem' }}>
                     AI Year-in-Review Synthesizer
                   </h2>

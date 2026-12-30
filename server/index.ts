@@ -73,7 +73,7 @@ Archive Data:
 ${JSON.stringify(archive, null, 2)}`;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: prompt,
       config: {
         systemInstruction:
@@ -83,7 +83,7 @@ ${JSON.stringify(archive, null, 2)}`;
 
     const raw = (response.text ?? '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
     const parsed = JSON.parse(raw);
-    res.json({ source: 'gemini-2.5-flash', ...parsed });
+    res.json({ source: 'gemini-3.5-flash-lite', ...parsed });
   } catch (err) {
     res.status(500).json({
       error: err instanceof Error ? err.message : 'Failed to synthesize archive with Gemini',
@@ -105,14 +105,14 @@ app.post('/api/ai/ask', async (req, res) => {
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: `Archive Context:\n${JSON.stringify(archive)}\n\nQuestion: ${question}`,
       config: {
         systemInstruction:
           'Answer questions about this developer’s 2026 archive concisely, referencing their actual milestones, languages, and projects.',
       },
     });
-    res.json({ source: 'gemini-2.5-flash', answer: response.text ?? 'No response generated.' });
+    res.json({ source: 'gemini-3.5-flash-lite', answer: response.text ?? 'No response generated.' });
   } catch (err) {
     res.status(500).json({
       error: err instanceof Error ? err.message : 'Gemini Q&A failed',

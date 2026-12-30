@@ -72,7 +72,7 @@ Archive Data:
 ${JSON.stringify(archive, null, 2)}`;
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     contents: prompt,
     config: {
       systemInstruction:
@@ -82,7 +82,7 @@ ${JSON.stringify(archive, null, 2)}`;
 
   const raw = (response.text ?? '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
   const parsed = JSON.parse(raw);
-  return { source: 'gemini-2.5-flash', ...parsed };
+  return { source: 'gemini-3.5-flash-lite', ...parsed };
 }
 
 export async function askArchive(question: string, archive: ArchivePayload) {
@@ -96,7 +96,7 @@ export async function askArchive(question: string, archive: ArchivePayload) {
   }
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     contents: `Archive Context:\n${JSON.stringify(archive)}\n\nQuestion: ${question}`,
     config: {
       systemInstruction:
@@ -104,5 +104,5 @@ export async function askArchive(question: string, archive: ArchivePayload) {
     },
   });
 
-  return { source: 'gemini-2.5-flash', answer: response.text ?? 'No response generated.' };
+  return { source: 'gemini-3.5-flash-lite', answer: response.text ?? 'No response generated.' };
 }
