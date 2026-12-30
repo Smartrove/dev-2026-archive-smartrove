@@ -1,23 +1,18 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { synthesizeArchive, type ArchivePayload } from '../_lib/gemini';
+import { readJsonBody, sendJson, synthesizeArchive, type ArchivePayload } from '../_lib/gemini.js';
 
-type VercelReq = IncomingMessage & { method?: string; body?: ArchivePayload };
-type VercelRes = ServerResponse & {
-  status: (code: number) => VercelRes;
-  json: (data: unknown) => void;
-};
-
-export default async function handler(req: VercelReq, res: VercelRes) {
+export default async function handler(req: IncomingMessage & { body?: unknown }, res: ServerResponse) {
   if (req.method !== 'POST') {
-    res.status(405).json({ error: 'Method not allowed' });
+    sendJson(res, 405, { error: 'Method not allowed' });
     return;
   }
 
   try {
-    const result = await synthesizeArchive(req.body as ArchivePayload);
-    res.status(200).json(result);
+    const archive = await readJsonBody<ArchivePayload>(req);
+    const result = await synthesizeArchive(archive);
+    sendJson(res, 200, result);
   } catch (err) {
-    res.status(500).json({
+    sendJson(res, 500, {
       error: err instanceof Error ? err.message : 'Failed to synthesize archive with Gemini',
     });
   }

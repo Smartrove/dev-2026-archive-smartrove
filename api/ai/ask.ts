@@ -1,27 +1,18 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { askArchive, type ArchivePayload } from '../_lib/gemini';
+import { askArchive, readJsonBody, sendJson, type ArchivePayload } from '../_lib/gemini.js';
 
-type VercelReq = IncomingMessage & {
-  method?: string;
-  body?: { question: string; archive: ArchivePayload };
-};
-type VercelRes = ServerResponse & {
-  status: (code: number) => VercelRes;
-  json: (data: unknown) => void;
-};
-
-export default async function handler(req: VercelReq, res: VercelRes) {
+export default async function handler(req: IncomingMessage & { body?: unknown }, res: ServerResponse) {
   if (req.method !== 'POST') {
-    res.status(405).json({ error: 'Method not allowed' });
+    sendJson(res, 405, { error: 'Method not allowed' });
     return;
   }
 
   try {
-    const { question, archive } = req.body ?? ({} as { question: string; archive: ArchivePayload });
+    const { question, archive } = await readJsonBody<{ question: string; archive: ArchivePayload }>(req);
     const result = await askArchive(question, archive);
-    res.status(200).json(result);
+    sendJson(res, 200, result);
   } catch (err) {
-    res.status(500).json({
+    sendJson(res, 500, {
       error: err instanceof Error ? err.message : 'Gemini Q&A failed',
     });
   }
